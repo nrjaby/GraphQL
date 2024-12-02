@@ -7,16 +7,16 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import src.main.graphql.FetchDetailsQuery
+import src.main.graphql.GetCountryDetailsQuery
 import javax.inject.Inject
 
-class FetchContinentDetailUseCase @Inject constructor(
+class FetchCountryDetailUseCase @Inject constructor(
     private val countryRepo: CountryRepo
     ) {
-        operator fun invoke(code: String): Flow<NetworkResult<FetchDetailsQuery.Data>> =
-            flow<NetworkResult<FetchDetailsQuery.Data>> {
+        operator fun invoke(code: String): Flow<NetworkResult<GetCountryDetailsQuery.Data>> =
+            flow<NetworkResult<GetCountryDetailsQuery.Data>> {
                 emit(NetworkResult.Loading())
-                val response = countryRepo.getContinentDetails(code)
+                val response = countryRepo.getCountryDetails(code)
                 if (response.isSuccess) {
                     emit(NetworkResult.Success(data = response.getOrThrow()))
                 } else {

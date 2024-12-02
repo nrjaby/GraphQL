@@ -10,20 +10,20 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.niraj.graphql.presentation.continent.ContinentScreen
 import com.niraj.graphql.presentation.continent.ContinentsViewModel
+import com.niraj.graphql.presentation.continent.CountryScreen
 import com.niraj.graphql.presentation.details.FetchDetails
 import com.niraj.graphql.presentation.details.FetchDetailsViewModel
 import kotlinx.serialization.Serializable
 
-
 @Composable
-fun MainNavigation (modifier: Modifier = Modifier) {
+fun MainNavigation(modifier: Modifier = Modifier) {
 
     val navController = rememberNavController()
     NavHost(navController = navController, startDestination = Dest.Home) {
 
         composable<Dest.Home> {
             val viewModel = hiltViewModel<ContinentsViewModel>()
-            ContinentScreen(continentsViewModel = viewModel) {
+            CountryScreen(continentsViewModel = viewModel) {
                 navController.navigate(Dest.Details(it))
             }
         }
@@ -34,9 +34,13 @@ fun MainNavigation (modifier: Modifier = Modifier) {
             LaunchedEffect(key1 = code) {
                 viewModel.fetchDetails(code)
             }
-            FetchDetails(fetchDetailsViewModel = viewModel)
+            FetchDetails(
+                fetchDetailsViewModel = viewModel,
+                onBackClick = {
+                    navController.navigate(Dest.Home)
+                }
+            )
         }
-
     }
 }
 
