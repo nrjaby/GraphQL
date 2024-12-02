@@ -1,22 +1,23 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.apollo)
-
     alias(libs.plugins.kotlinx.serialization)
-    alias(libs.plugins.dagger)
-    id("kotlin-parcelize")
-    kotlin("kapt")
 }
 
 android {
     namespace = "com.niraj.graphql"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.niraj.graphql"
-        minSdk = 24
-        targetSdk = 34
+        minSdk = 26
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
 
@@ -36,14 +37,15 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions {
-        jvmTarget = "1.8"
+        jvmTarget = "17"
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.1"
@@ -53,17 +55,19 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
-}
 
-apollo{
-    service("first_time"){
-        packageName.set("src.main.graphql")
-        introspection{
-            endpointUrl = "https://countries.trevorblades.com/"
-            schemaFile.set(file("src/main/graphql/schema.sdl"))
+    apollo {
+        service("first_time"){
+            packageName.set("src.main.graphql")
+            introspection{
+                endpointUrl = "https://countries.trevorblades.com/"
+                schemaFile.set(file("src/main/graphql/schema.sdl"))
+            }
         }
     }
 }
+
+
 
 dependencies {
 
@@ -83,13 +87,20 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
-    // apollo
+    // hilt
+    implementation(libs.hilt.android)
+    implementation(libs.hilt.navigation.compose)
+    ksp(libs.hilt.compiler)
+
+    //apollo
     implementation(libs.apollo.runtime)
 
-    // dagger
-    implementation(libs.dagger.hilt)
-    implementation(libs.hilt.compose.navigation)
-    kapt(libs.dagger.kapt)
+    // okhttp3
+    implementation(libs.okhttp3)
+    implementation(libs.okhttp3.logging.interceptor)
+
+    // lifecycle
+    implementation(libs.lifecycle.runtime.compose)
 
     // navigation
     implementation(libs.navigation.compose)
