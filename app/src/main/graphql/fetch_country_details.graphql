@@ -1,0 +1,22 @@
+query GetCountryDetails($code: ID!) {
+  country(code: $code) {
+    code
+    name
+    capital
+    awsRegion
+    continent {
+      name
+    }
+    currencies
+    languages {
+      name
+      native
+    }
+    emoji
+    native
+    phone
+    states {
+      name
+    }
+  }
+}

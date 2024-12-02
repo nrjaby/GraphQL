@@ -1,11 +1,11 @@
 package com.niraj.graphql.domain.repository
 
-import src.main.graphql.ContinentFetchingQuery
-import src.main.graphql.FetchDetailsQuery
+import src.main.graphql.GetAllCountriesQuery
+import src.main.graphql.GetCountryDetailsQuery
 
 interface CountryRepo {
 
-    suspend fun getContinents():Result<ContinentFetchingQuery.Data>
+    suspend fun getCountries():Result<GetAllCountriesQuery.Data>
 
-    suspend fun getContinentDetails(code:String) : Result<FetchDetailsQuery.Data>
+    suspend fun getCountryDetails(code:String) : Result<GetCountryDetailsQuery.Data>
 }

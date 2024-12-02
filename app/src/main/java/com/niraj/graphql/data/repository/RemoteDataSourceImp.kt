@@ -4,8 +4,8 @@ import com.apollographql.apollo.ApolloClient
 import com.niraj.graphql.domain.repository.CountryRepo
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import src.main.graphql.ContinentFetchingQuery
-import src.main.graphql.FetchDetailsQuery
+import src.main.graphql.GetAllCountriesQuery
+import src.main.graphql.GetCountryDetailsQuery
 import javax.inject.Inject
 
 class RemoteDataSourceImp @Inject constructor(
@@ -13,17 +13,17 @@ class RemoteDataSourceImp @Inject constructor(
     private val ioDispatcher: CoroutineDispatcher
 ) : CountryRepo {
 
-    override suspend fun getContinents(): Result<ContinentFetchingQuery.Data> =
+    override suspend fun getCountries(): Result<GetAllCountriesQuery.Data> =
         withContext(ioDispatcher) {
-            val response = apolloClient.query(ContinentFetchingQuery()).execute()
+            val response = apolloClient.query(GetAllCountriesQuery()).execute()
             response.data?.let {
                 Result.success(it)
             } ?: run { Result.failure(response.exception!!) }
         }
 
-    override suspend fun getContinentDetails(code: String): Result<FetchDetailsQuery.Data> =
+    override suspend fun getCountryDetails(code: String): Result<GetCountryDetailsQuery.Data> =
         withContext(ioDispatcher) {
-            val response = apolloClient.query(FetchDetailsQuery(code)).execute()
+            val response = apolloClient.query(GetCountryDetailsQuery(code)).execute()
             response.data?.let {
                 Result.success(it)
             } ?: run {

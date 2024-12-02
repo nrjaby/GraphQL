@@ -24,7 +24,6 @@ object NetworkModule {
 
     private const val CACHE_SIZE = 10 * 1024 * 1024
     private const val CACHE_MAX_AGE = 60
-
     @Provides
     @Singleton
     fun provideApollo(okHttpClient: OkHttpClient): ApolloClient {
