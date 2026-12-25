@@ -16,13 +16,13 @@ class FetchAllCountriesUseCase @Inject constructor(
     operator fun invoke(): Flow<NetworkResult<GetAllCountriesQuery.Data>> = flow {
         emit(NetworkResult.Loading())
         val response = countryRepo.getCountries()
-        if (response.isSuccess) {
-            emit(NetworkResult.Success(data = response.getOrThrow()))
-        } else {
-            emit(NetworkResult.Error(response.exceptionOrNull()?.message.toString()))
-        }
+        response.fold(
+            onSuccess = { data -> emit(NetworkResult.Success(data = data)) },
+            onFailure = { error ->
+                emit(NetworkResult.Error(error.message ?: "Unable to load countries."))
+            }
+        )
     }.catch {
-        emit(NetworkResult.Error(message = it.message.toString()))
+        emit(NetworkResult.Error(message = it.message ?: "An unexpected error occurred while loading countries."))
     }.flowOn(Dispatchers.IO)
-
 }
