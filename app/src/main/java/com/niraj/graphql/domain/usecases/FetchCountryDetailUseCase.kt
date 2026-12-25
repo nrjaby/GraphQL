@@ -12,18 +12,18 @@ import javax.inject.Inject
 
 class FetchCountryDetailUseCase @Inject constructor(
     private val countryRepo: CountryRepo
-    ) {
-        operator fun invoke(code: String): Flow<NetworkResult<GetCountryDetailsQuery.Data>> =
-            flow<NetworkResult<GetCountryDetailsQuery.Data>> {
-                emit(NetworkResult.Loading())
-                val response = countryRepo.getCountryDetails(code)
-                if (response.isSuccess) {
-                    emit(NetworkResult.Success(data = response.getOrThrow()))
-                } else {
-                    emit(NetworkResult.Error(message = response.exceptionOrNull()?.message))
+) {
+    operator fun invoke(code: String): Flow<NetworkResult<GetCountryDetailsQuery.Data>> =
+        flow {
+            emit(NetworkResult.Loading())
+            val response = countryRepo.getCountryDetails(code)
+            response.fold(
+                onSuccess = { data -> emit(NetworkResult.Success(data = data)) },
+                onFailure = { error ->
+                    emit(NetworkResult.Error(error.message ?: "Unable to load country details."))
                 }
-            }.catch {
-                emit(NetworkResult.Error(it.message))
-            }.flowOn(Dispatchers.IO)
-
-    }
+            )
+        }.catch {
+            emit(NetworkResult.Error(it.message ?: "An unexpected error occurred while loading country details."))
+        }.flowOn(Dispatchers.IO)
+}
