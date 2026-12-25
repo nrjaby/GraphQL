@@ -16,19 +16,28 @@ class RemoteDataSourceImp @Inject constructor(
     override suspend fun getCountries(): Result<GetAllCountriesQuery.Data> =
         withContext(ioDispatcher) {
             val response = apolloClient.query(GetAllCountriesQuery()).execute()
-            response.data?.let {
-                Result.success(it)
-            } ?: run { Result.failure(response.exception!!) }
+            val data = response.data
+            if (data != null) {
+                Result.success(data)
+            } else {
+                Result.failure(
+                    response.exception
+                        ?: IllegalStateException("Countries query returned no data and no exception.")
+                )
+            }
         }
 
     override suspend fun getCountryDetails(code: String): Result<GetCountryDetailsQuery.Data> =
         withContext(ioDispatcher) {
             val response = apolloClient.query(GetCountryDetailsQuery(code)).execute()
-            response.data?.let {
-                Result.success(it)
-            } ?: run {
-                Result.failure(response.exception!!)
+            val data = response.data
+            if (data != null) {
+                Result.success(data)
+            } else {
+                Result.failure(
+                    response.exception
+                        ?: IllegalStateException("Country details query returned no data and no exception.")
+                )
             }
         }
 }
-
